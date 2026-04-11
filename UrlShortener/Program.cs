@@ -33,13 +33,13 @@ app.MapPost("/shorten", ([FromBody] UrlRequest? request) => {
 });
 
 
-app.MapGet("/{code}", (string code) =>
-{
-    store.TryGet(code, out var longUrl);
-
-    return Results.Redirect(longUrl);
-
-
+app.MapGet("/{code}", (string code) => {
+    if (store.TryGet(code, out var longUrl))
+    {
+        return Results.Redirect(longUrl); 
+    }
+    return Results.NotFound(new {error= "Short code not found" });
 });
+
 app.Run();
 public record UrlRequest(string LongUrl);
