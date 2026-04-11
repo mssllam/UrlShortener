@@ -5,21 +5,18 @@ var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
 UrlStore store = new UrlStore();
+UrlValidator validator = new UrlValidator();
 
 const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
 
 app.MapPost("/shorten", ([FromBody] UrlRequest? request) => {
 
-    if (request==null|| string.IsNullOrWhiteSpace(request.LongUrl))
+  
+
+    if(request==null||!validator.valid(request.LongUrl))
     {
-        return Results.BadRequest(new { error = "The LongUrl is required" });
-    }
-    bool valid = Uri.TryCreate(request.LongUrl, UriKind.Absolute, out var urlstorage)
-                         && (urlstorage.Scheme == Uri.UriSchemeHttp || urlstorage.Scheme == Uri.UriSchemeHttps);
-    if (!valid)
-    {
-        return Results.BadRequest(new { error = "Not valid" });
+        return Results.BadRequest(new { error = "The Url is not valid" });
     }
         var url = request.LongUrl;
         //var shortcode = "abc123";
